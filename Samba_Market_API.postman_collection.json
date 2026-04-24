@@ -1,0 +1,576 @@
+{
+  "info": {
+    "name": "Samba Market API",
+    "description": "Collection complète — Auth, Boutiques, Catégories, Produits, Commandes, Utilisateurs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",     "value": "http://localhost:5000/api/v1" },
+    { "key": "authToken",   "value": "" },
+    { "key": "refreshToken","value": "" },
+    { "key": "storeId",     "value": "" },
+    { "key": "categoryId",  "value": "" },
+    { "key": "productId",   "value": "" },
+    { "key": "orderId",     "value": "" },
+    { "key": "userId",      "value": "" }
+  ],
+  "item": [
+
+    {
+      "name": "🔐 AUTH",
+      "item": [
+        {
+          "name": "Register (nouveau client)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.accessToken) {",
+            "  pm.collectionVariables.set('authToken', r.data.accessToken);",
+            "  pm.collectionVariables.set('refreshToken', r.data.refreshToken);",
+            "  pm.test('Register OK', () => pm.response.to.have.status(201));",
+            "}"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"Client\",\n  \"email\": \"test@samba.sn\",\n  \"phone\": \"77 123 45 67\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Client",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.accessToken) {",
+            "  pm.collectionVariables.set('authToken', r.data.accessToken);",
+            "  pm.collectionVariables.set('refreshToken', r.data.refreshToken);",
+            "  pm.test('Login OK', () => pm.response.to.have.status(200));",
+            "}"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@samba.sn\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Super Admin",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.accessToken) {",
+            "  pm.collectionVariables.set('authToken', r.data.accessToken);",
+            "  pm.collectionVariables.set('refreshToken', r.data.refreshToken);",
+            "  pm.test('Login SuperAdmin OK', () => pm.response.to.have.status(200));",
+            "}"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"superadmin@samba.sn\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Admin Boutique",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.accessToken) {",
+            "  pm.collectionVariables.set('authToken', r.data.accessToken);",
+            "  pm.collectionVariables.set('refreshToken', r.data.refreshToken);",
+            "}"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"sambabapontpharmacie@gmail.com\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Me (profil connecté)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.accessToken) {",
+            "  pm.collectionVariables.set('authToken', r.data.accessToken);",
+            "  pm.collectionVariables.set('refreshToken', r.data.refreshToken);",
+            "}"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Verify Identity (mot de passe oublié)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/verify-identity",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@samba.sn\",\n  \"phone\": \"77 123 45 67\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@samba.sn\",\n  \"phone\": \"77 123 45 67\",\n  \"newPassword\": \"nouveaumdp123\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "🏪 BOUTIQUES",
+      "item": [
+        {
+          "name": "Lister les boutiques",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores"],
+              "query": [
+                { "key": "page",   "value": "1" },
+                { "key": "limit",  "value": "10" },
+                { "key": "status", "value": "active", "disabled": true },
+                { "key": "lat",    "value": "14.693425", "disabled": true },
+                { "key": "lng",    "value": "-17.447938", "disabled": true },
+                { "key": "radius", "value": "10", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtenir une boutique",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}"
+          }
+        },
+        {
+          "name": "Créer une boutique (SuperAdmin) ⭐",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.store?._id) pm.collectionVariables.set('storeId', r.data.store._id);",
+            "pm.test('Boutique créée', () => pm.response.to.have.status(201));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Samba Ba — Pont Pharmacie\",\n  \"description\": \"Épicerie alimentaire de qualité\",\n  \"address\": \"Pont Pharmacie, Dakar\",\n  \"latitude\": 14.693425,\n  \"longitude\": -17.447938,\n  \"phone\": \"+221 77 171 07 49\",\n  \"email\": \"sambabapontpharmacie@gmail.com\",\n  \"adminId\": \"{{userId}}\",\n  \"deliveryRadius\": 5,\n  \"deliveryFee\": 500,\n  \"minOrderAmount\": 2000\n}" }
+          }
+        },
+        {
+          "name": "Modifier une boutique",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Description mise à jour\",\n  \"deliveryFee\": 600,\n  \"minOrderAmount\": 2500\n}" }
+          }
+        },
+        {
+          "name": "Changer statut boutique (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" }
+          }
+        },
+        {
+          "name": "Supprimer une boutique (SuperAdmin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/stores/{{storeId}}"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "📂 CATÉGORIES",
+      "item": [
+        {
+          "name": "Lister les catégories d'une boutique",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}/categories"
+          }
+        },
+        {
+          "name": "Créer une catégorie ⭐",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.category?._id) pm.collectionVariables.set('categoryId', r.data.category._id);",
+            "pm.test('Catégorie créée', () => pm.response.to.have.status(201));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/categories",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Riz et Céréales\",\n  \"description\": \"Riz, mil, maïs...\",\n  \"emoji\": \"🌾\",\n  \"displayOrder\": 1\n}" }
+          }
+        },
+        {
+          "name": "Modifier une catégorie",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/categories/{{categoryId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Riz et Céréales (modifié)\",\n  \"displayOrder\": 2\n}" }
+          }
+        },
+        {
+          "name": "Supprimer une catégorie",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/stores/{{storeId}}/categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "📦 PRODUITS",
+      "item": [
+        {
+          "name": "Lister les produits d'une boutique",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stores/{{storeId}}/products?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["stores", "{{storeId}}", "products"],
+              "query": [
+                { "key": "page",       "value": "1" },
+                { "key": "limit",      "value": "20" },
+                { "key": "categoryId", "value": "{{categoryId}}", "disabled": true },
+                { "key": "search",     "value": "riz", "disabled": true },
+                { "key": "inStock",    "value": "true", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtenir un produit",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stores/{{storeId}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Créer un produit ⭐",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.product?._id) pm.collectionVariables.set('productId', r.data.product._id);",
+            "pm.test('Produit créé', () => pm.response.to.have.status(201));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/products",
+            "body": { "mode": "raw", "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"name\": \"Riz parfumé 25kg\",\n  \"description\": \"Riz parfumé de qualité supérieure\",\n  \"price\": 18000,\n  \"discountPrice\": 16000,\n  \"unit\": \"sac\",\n  \"stock\": 50,\n  \"images\": []\n}" }
+          }
+        },
+        {
+          "name": "Modifier un produit",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/products/{{productId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Riz parfumé 25kg (promo)\",\n  \"price\": 17000,\n  \"discountPrice\": 15000\n}" }
+          }
+        },
+        {
+          "name": "Mettre à jour le stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/products/{{productId}}/stock",
+            "body": { "mode": "raw", "raw": "{\n  \"stock\": 35\n}" }
+          }
+        },
+        {
+          "name": "Ajouter un avis (client)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/stores/{{storeId}}/products/{{productId}}/reviews",
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Excellent produit, très bon rapport qualité-prix !\"\n}" }
+          }
+        },
+        {
+          "name": "Supprimer un produit",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/stores/{{storeId}}/products/{{productId}}"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "🛒 COMMANDES",
+      "item": [
+        {
+          "name": "Créer une commande (client) ⭐",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.order?._id) pm.collectionVariables.set('orderId', r.data.order._id);",
+            "pm.test('Commande créée', () => pm.response.to.have.status(201));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/orders",
+            "body": { "mode": "raw", "raw": "{\n  \"storeId\": \"{{storeId}}\",\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"quantity\": 2 }\n  ],\n  \"deliveryAddress\": \"Cité Keur Gorgui, Dakar\",\n  \"deliveryPhone\": \"77 123 45 67\",\n  \"paymentMethod\": \"orange_money\",\n  \"notes\": \"Livraison après 17h svp\"\n}" }
+          }
+        },
+        {
+          "name": "Mes commandes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/orders/my?page=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "my"],
+              "query": [{ "key": "page", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "Obtenir une commande",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Confirmer paiement mobile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}/payment",
+            "body": { "mode": "raw", "raw": "{\n  \"paymentReference\": \"OM-2024-ABC123\",\n  \"paymentStatus\": \"paid\"\n}" }
+          }
+        },
+        {
+          "name": "Commandes d'une boutique (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/orders/store/{{storeId}}?page=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "store", "{{storeId}}"],
+              "query": [
+                { "key": "page",   "value": "1" },
+                { "key": "status", "value": "pending", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mettre à jour statut commande (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"confirmed\"\n}" }
+          }
+        },
+        {
+          "name": "Statistiques commandes (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/orders/admin/stats"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "👤 UTILISATEURS",
+      "item": [
+        {
+          "name": "Mon profil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Modifier mon profil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/users/profile",
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"Modifié\",\n  \"phone\": \"77 999 88 77\",\n  \"address\": \"Almadies, Dakar\"\n}" }
+          }
+        },
+        {
+          "name": "Changer mot de passe (connecté)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/users/password",
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"nouveaumdp456\"\n}" }
+          }
+        },
+        {
+          "name": "Ajouter une adresse",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/users/addresses",
+            "body": { "mode": "raw", "raw": "{\n  \"label\": \"Domicile\",\n  \"address\": \"Cité Keur Gorgui, Villa 12\",\n  \"latitude\": 14.712,\n  \"longitude\": -17.462,\n  \"isDefault\": true\n}" }
+          }
+        },
+        {
+          "name": "Supprimer une adresse",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": "{{baseUrl}}/users/addresses/ADDRESS_ID_ICI"
+          }
+        },
+        {
+          "name": "Liste tous les utilisateurs (SuperAdmin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/users/admin/users?page=1&role=customer",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "admin", "users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "role", "value": "customer", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Activer / Désactiver un compte (SuperAdmin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/users/admin/users/{{userId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": false\n}" }
+          }
+        },
+        {
+          "name": "Créer un admin boutique (SuperAdmin)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const r = pm.response.json();",
+            "if (r.data?.user?._id) pm.collectionVariables.set('userId', r.data.user._id);"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",  "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "url": "{{baseUrl}}/users/admin/users/store-admin",
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Samba\",\n  \"lastName\": \"Ba\",\n  \"email\": \"sambabapontpharmacie@gmail.com\",\n  \"phone\": \"+221 77 171 07 49\",\n  \"password\": \"password123\",\n  \"storeId\": \"{{storeId}}\"\n}" }
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "❤️ HEALTH CHECK",
+      "item": [
+        {
+          "name": "Santé du serveur",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Serveur en ligne', () => pm.response.to.have.status(200));"
+          ]}}],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    }
+
+  ]
+}
