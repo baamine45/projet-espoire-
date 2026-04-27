@@ -19,8 +19,23 @@ const API = `/api/${process.env.API_VERSION || "v1"}`;
 
 // ─── Sécurité ─────────────────────────────────────────────────────────────────
 app.use(helmet());
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "https://projet-espoire.vercel.app",
+  ...(process.env.FRONTEND_URL  ? [process.env.FRONTEND_URL]                    : []),
+  ...(process.env.FRONTEND_URLS ? process.env.FRONTEND_URLS.split(",")          : []),
+];
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:3000",
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.some((o) => origin === o || origin.endsWith(".vercel.app"))) {
+      return callback(null, true);
+    }
+    if (process.env.NODE_ENV !== "production") return callback(null, true);
+    callback(new Error(`CORS bloqué pour : ${origin}`));
+  },
   credentials: true,
 }));
 

@@ -5,7 +5,21 @@ let io;
 const init = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL || "http://localhost:3000",
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        const allowed = [
+          "http://localhost:3000",
+          "http://localhost:3001",
+          "https://projet-espoire.vercel.app",
+          ...(process.env.FRONTEND_URL  ? [process.env.FRONTEND_URL]           : []),
+          ...(process.env.FRONTEND_URLS ? process.env.FRONTEND_URLS.split(",") : []),
+        ];
+        if (allowed.some((o) => origin === o || origin.endsWith(".vercel.app")) ||
+            process.env.NODE_ENV !== "production") {
+          return callback(null, true);
+        }
+        callback(new Error(`CORS socket bloqué pour : ${origin}`));
+      },
       methods: ["GET", "POST"],
       credentials: true,
     },
